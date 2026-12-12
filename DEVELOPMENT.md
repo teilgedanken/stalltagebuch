@@ -199,11 +199,12 @@ spacetime publish --project-path stalltagebuch-server stalltagebuch-server
 ### Generating typed client bindings
 
 Bindings live in `src/dioxus_spacetime_module_bindings` and are generated with the
-`spacetime` CLI built from the SpacetimeDB fork (`../SpacetimeDB`, branch
-`copilot/create-pr-for-dioxus-changes`; `spacetimedb-standalone` must be built next to it):
+SpacetimeDB 2.18.0 CLI matching the fork branch used by the app's Cargo manifests
+(`copilot/create-pr-for-dioxus-changes`). For this development environment, the custom
+release-built CLI is:
 
 ```bash
-../SpacetimeDB/target/x86_64-unknown-linux-gnu/debug/spacetimedb-cli generate \
+~/Projekte/Source/SpacetimeDB/target/release/spacetimedb-cli generate \
   --lang dioxus \
   --out-dir src/dioxus_spacetime_module_bindings \
   --module-path stalltagebuch-server --yes
