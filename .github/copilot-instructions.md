@@ -1,6 +1,6 @@
 # Copilot Projekt-Instruktionen (stalltagebuch)
 
-Ziel: Native Android-App mit Dioxus 0.8.0-alpha.3 (nur Android) zur Verwaltung von Wachteln, Ereignissen & Eierproduktion in SpacetimeDB + Nextcloud-WebDAV-Sync für Fotos und Datenbank-Backups. Fokus auf klare Architektur und Wartbarkeit
+Ziel: Native Android-App mit Dioxus 0.8.0-alpha.4 (nur Android) zur Verwaltung von Wachteln, Ereignissen & Eierproduktion in SpacetimeDB + Nextcloud-WebDAV-Sync für Fotos und Datenbank-Backups. Fokus auf klare Architektur und Wartbarkeit
 
 ## Architektur & Muster
 - Navigation: Enum `Screen` in `src/main.rs`, Wechsel über `Signal<Screen>` und Props `on_navigate: Fn(Screen)` in Komponenten.

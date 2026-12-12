@@ -72,6 +72,7 @@ impl SpacetimeClient {
 
         let owned_queries: Vec<String> = queries.iter().map(|q| (*q).to_string()).collect();
         let (on_ok, on_err, on_disc) = (tx.clone(), tx.clone(), tx);
+        let mut on_disconnect = Some(on_disconnect);
         let connection = DbConnection::builder()
             .with_uri(base_url)
             .with_database_name(database)
@@ -88,10 +89,16 @@ impl SpacetimeClient {
                         .subscribe(owned_queries);
                 }
             })
-            .on_connect_error(move |_ctx, err| finish(&on_err, Err(err.to_string())))
-            .on_disconnect(move |_ctx, err| {
+            .on_connect_error(move |_ctx, err, next| {
+                if next.is_none() {
+                    finish(&on_err, Err(err.to_string()));
+                }
+            })
+            .on_disconnect(move |_ctx, err, _next| {
                 let err_str = err.map(|e| e.to_string());
-                on_disconnect(err_str.clone());
+                if let Some(on_disconnect) = on_disconnect.take() {
+                    on_disconnect(err_str.clone());
+                }
                 let msg = err_str.unwrap_or_else(|| "disconnected".to_string());
                 finish(&on_disc, Err(msg));
             })
