@@ -20,17 +20,12 @@ pub fn init_photo_service() -> &'static PhotoGalleryService {
     })
 }
 
-/// Get the storage path based on platform
+/// Get the storage path based on platform. `photo_paths` is the canonical
+/// source used by photo processing and synchronization.
 pub fn get_storage_path() -> String {
-    #[cfg(target_os = "android")]
-    {
-        "/storage/emulated/0/Android/data/de.teilgedanken.stalltagebuch/files/photos".to_string()
-    }
-
-    #[cfg(not(target_os = "android"))]
-    {
-        "./photos".to_string()
-    }
+    crate::services::photo_paths::photo_storage_root()
+        .to_string_lossy()
+        .into_owned()
 }
 
 /// Adapter function to convert PhotoGalleryError to AppError
@@ -48,9 +43,9 @@ pub fn convert_photo_error(e: photo_gallery::PhotoGalleryError) -> AppError {
 /// Process a new photo: rename and create thumbnails
 /// Returns (new_path, small_thumb_path, medium_thumb_path)
 pub async fn process_photo(path: String) -> Result<(String, String, String), AppError> {
+    crate::services::photo_paths::ensure_photo_storage_dir()?;
     let service = init_photo_service();
     let storage_root = PathBuf::from(get_storage_path());
-    std::fs::create_dir_all(&storage_root)?;
 
     let source = PathBuf::from(&path);
 

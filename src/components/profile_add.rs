@@ -335,14 +335,14 @@ pub fn AddProfileScreen(on_navigate: EventHandler<Screen>) -> Element {
                                         uploading.set(true);
                                         error.set(None);
                                         spawn(async move {
-                                            #[cfg(target_os = "android")]
+                                            #[cfg(any(target_os = "android", target_os = "linux"))]
                                             {
                                                 match crate::camera::pick_image() {
                                                     Ok(path) => photo_path.set(Some(path)),
                                                     Err(e) => error.set(Some(format!("{}: {}", tid!("error"), e))),
                                                 }
                                             }
-                                            #[cfg(not(target_os = "android"))]
+                                            #[cfg(not(any(target_os = "android", target_os = "linux")))]
                                             {
                                                 error.set(Some(tid!("error-android-only")));
                                             }

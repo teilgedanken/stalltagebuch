@@ -1,7 +1,8 @@
 // Platform-specific image picker implementation
 //
-// This module handles camera and gallery picking for photos. On Android, it uses
-// JNI to call MainActivity methods. On other platforms, it returns platform errors.
+// This module handles platform-specific photo picking. Android uses JNI to call
+// MainActivity methods, while Linux uses the desktop file chooser. Camera capture
+// remains Android-only.
 
 use std::path::PathBuf;
 
@@ -29,6 +30,7 @@ impl std::fmt::Display for PickerError {
 impl std::error::Error for PickerError {}
 
 // Android-specific constants and helper functions
+#[cfg(target_os = "android")]
 const DEFAULT_MAIN_ACTIVITY_CLASS: &str = "dev/dioxus/main/MainActivity";
 
 #[cfg(target_os = "android")]
@@ -37,6 +39,14 @@ use dioxus::prelude::jni::JNIEnv;
 use dioxus::prelude::jni::objects::{JClass, JObject, JString, JValue};
 #[cfg(target_os = "android")]
 use ndk_context::android_context;
+
+#[cfg(target_os = "linux")]
+const IMAGE_FILTER_EXTENSIONS: &[&str] = &["jpg", "jpeg", "png", "webp"];
+
+#[cfg(target_os = "linux")]
+fn image_file_dialog() -> rfd::FileDialog {
+    rfd::FileDialog::new().add_filter("Images", IMAGE_FILTER_EXTENSIONS)
+}
 
 #[cfg(target_os = "android")]
 impl From<dioxus::prelude::jni::errors::Error> for PickerError {
@@ -543,29 +553,57 @@ pub fn has_camera_permission_with_config(
     })
 }
 
-// Non-Android implementations (stubs that return platform errors)
-#[cfg(not(target_os = "android"))]
+// Linux image selection uses the desktop file chooser. The selected files are
+// copied into the managed photo directory by the app's existing import flow.
+#[cfg(target_os = "linux")]
+pub fn pick_image() -> Result<PathBuf, PickerError> {
+    image_file_dialog()
+        .pick_file()
+        .ok_or_else(|| PickerError::Cancelled("Image selection was cancelled".to_string()))
+}
+
+#[cfg(target_os = "linux")]
+pub fn pick_images() -> Result<Vec<PathBuf>, PickerError> {
+    image_file_dialog()
+        .pick_files()
+        .ok_or_else(|| PickerError::Cancelled("Image selection was cancelled".to_string()))
+}
+
+#[cfg(target_os = "linux")]
+pub fn capture_photo() -> Result<PathBuf, PickerError> {
+    Err(PickerError::PlatformNotSupported(
+        "Camera capture is only available on Android".to_string(),
+    ))
+}
+
+#[cfg(target_os = "linux")]
+pub fn has_camera_permission() -> Result<bool, PickerError> {
+    Ok(false)
+}
+
+// Other non-Android platforms retain explicit unsupported behavior.
+#[cfg(not(any(target_os = "android", target_os = "linux")))]
 pub fn pick_image() -> Result<PathBuf, PickerError> {
     Err(PickerError::PlatformNotSupported(
         "Image picker not available on this platform".to_string(),
     ))
 }
 
-#[cfg(not(target_os = "android"))]
+#[cfg(not(any(target_os = "android", target_os = "linux")))]
 pub fn pick_images() -> Result<Vec<PathBuf>, PickerError> {
     Err(PickerError::PlatformNotSupported(
         "Multi image picker not available on this platform".to_string(),
     ))
 }
 
-#[cfg(not(target_os = "android"))]
+#[cfg(not(any(target_os = "android", target_os = "linux")))]
 pub fn capture_photo() -> Result<PathBuf, PickerError> {
     Err(PickerError::PlatformNotSupported(
         "Camera not available on this platform".to_string(),
     ))
 }
 
-#[cfg(not(target_os = "android"))]
+#[cfg(not(any(target_os = "android", target_os = "linux")))]
 pub fn has_camera_permission() -> Result<bool, PickerError> {
     Ok(false)
 }

@@ -84,13 +84,19 @@ Release-Builds werden automatisch mit dem Entwicklungs-Keystore signiert:
 
 Für produktive Uploads sollte ein eigener Keystore erstellt und die Werte in `Dioxus.toml` (`[bundle.android]`) angepasst werden.
 
-### Desktop Development (schneller)
+### Linux Desktop Development
+
+The Linux desktop build uses the host target and the Dioxus `desktop` feature. The repository's Cargo config defaults to Android, so use the helper script rather than a plain `cargo run`:
 
 ```bash
-dx serve --platform desktop
+bash ./run_linux.sh
 ```
 
-**Hinweis:** Camera/Gallery funktioniert nur auf Android.
+The script starts a debug build and forwards any arguments to the app. It does not change the Android default target or Android build workflow.
+
+Linux photo selection uses the XDG desktop file chooser. At runtime, the desktop environment should provide an XDG portal backend; `zenity` is used as the fallback by the dialog library. Dioxus Desktop also needs the Linux WebKit/GTK runtime libraries required by the host distribution.
+
+Selected images are imported into `$XDG_DATA_HOME/stalltagebuch/photos` (normally `~/.local/share/stalltagebuch/photos`). SpacetimeDB settings are stored under `$XDG_CONFIG_HOME/stalltagebuch` (normally `~/.config/stalltagebuch`). Android camera capture remains Android-only.
 
 ## Android Emulator
 

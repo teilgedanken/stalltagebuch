@@ -66,11 +66,11 @@ fn QuestGalleryButton(
                 let create_photo_collection = create_photo_collection.clone();
                 let create_photo = create_photo.clone();
                 spawn(async move {
-                    #[cfg(not(target_os = "android"))]
+                    #[cfg(not(any(target_os = "android", target_os = "linux")))]
                     {
                         upload_error.set(tid!("error-multiselect-android-only"));
                     }
-                    #[cfg(target_os = "android")]
+                    #[cfg(any(target_os = "android", target_os = "linux"))]
                     {
                         let device_id =
                             crate::services::device_id_service::get_device_id()
@@ -158,13 +158,13 @@ fn QuestGalleryButton(
 
 #[component]
 fn QuestCameraButton(
-    quail_uuid: String,
+    #[allow(unused_variables)] quail_uuid: String,
     uploading: Signal<bool>,
     upload_error: Signal<String>,
     on_success: EventHandler<()>,
 ) -> Element {
-    let create_photo_collection = spacetime::use_reducer_create_photo_collection();
-    let create_photo = spacetime::use_reducer_create_photo();
+    let _create_photo_collection = spacetime::use_reducer_create_photo_collection();
+    let _create_photo = spacetime::use_reducer_create_photo();
 
     rsx! {
         button {
@@ -173,9 +173,12 @@ fn QuestCameraButton(
             onclick: move |_| {
                 uploading.set(true);
                 upload_error.set(String::new());
+                #[cfg(target_os = "android")]
                 let quail_id = quail_uuid.clone();
-                let create_photo_collection = create_photo_collection.clone();
-                let create_photo = create_photo.clone();
+                #[cfg(target_os = "android")]
+                let create_photo_collection = _create_photo_collection.clone();
+                #[cfg(target_os = "android")]
+                let create_photo = _create_photo.clone();
                 spawn(async move {
                     #[cfg(not(target_os = "android"))]
                     {

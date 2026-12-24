@@ -1,15 +1,16 @@
 # 🥚 Wachtel-Stallbuch
 
-Native Android-App zur Verwaltung von Wachteln und Eierproduktion, entwickelt mit Dioxus 0.8.0-alpha.4 und Rust.
+Native Android-App und persönliche Linux-Desktop-App zur Verwaltung von Wachteln und Eierproduktion, entwickelt mit Dioxus 0.8.0-alpha.4 und Rust.
 
 ## ✨ Features
 
 - **Profilverwaltung:** Wachtel-Profile mit Name, Geschlecht, Geburtsdatum, Ringfarbe, Status und Fotos
 - **Ereignis-Tracking:** Lebensereignisse pro Wachtel (Geboren, Krank, Gesund, Geschlachtet, etc.)
-- **Foto-Verwaltung:** Mehrere Fotos pro Wachtel und Ereignis mit Galerie und Kamera-Integration
+- **Foto-Verwaltung:** Mehrere Fotos pro Wachtel und Ereignis; Bilder aus der Galerie (Android) oder dem Dateisystem (Linux) importieren, Kamera auf Android
 - **Eier-Tracking:** Tägliche Erfassung der Eierproduktion mit Historie
 - **Statistiken:** Dashboard mit Durchschnittswerten und Zeitraum-Filtern
-- **Native Android:** JNI-Integration für Kamera, Galerie und FileProvider
+- **Android:** JNI-Integration für Kamera, Galerie und FileProvider
+- **Linux Desktop:** Dioxus Desktop mit XDG-Dateiauswahl und XDG-konformen Speicherorten
 
 ## 🏗️ Projektstruktur
 
@@ -86,13 +87,13 @@ adb install -r target/dx/stalltagebuch/debug/android/app/app/build/outputs/apk/d
 adb logcat | grep -iE "stalltagebuch|MainActivity|Permission"
 ```
 
-### Desktop Development (schneller für UI-Arbeit)
+### Linux Desktop Development
 
 ```bash
-dx serve --platform desktop
+./run_linux.sh
 ```
 
-**Hinweis:** Camera/Gallery funktioniert nur auf Android (JNI-basiert).
+The helper selects the host target and the Dioxus `desktop` feature explicitly; this is needed because `.cargo/config.toml` defaults Cargo to Android. Linux image selection uses the XDG desktop file chooser. Originals are stored in `$XDG_DATA_HOME/stalltagebuch/photos` (normally `~/.local/share/stalltagebuch/photos`) and settings in `$XDG_CONFIG_HOME/stalltagebuch` (normally `~/.config/stalltagebuch`). Camera capture remains Android-only.
 
 ## 📱 Android-Spezifika
 

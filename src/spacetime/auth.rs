@@ -71,9 +71,16 @@ pub fn use_register_device() {
     use_effect(move || {
         // Read the connection state to make this effect reactive
         let state = connection_state().clone();
+        let state_name = match &state {
+            ConnectionState::Disconnected => "Disconnected",
+            ConnectionState::Connecting => "Connecting",
+            ConnectionState::Reconnecting { .. } => "Reconnecting",
+            ConnectionState::Connected(..) => "Connected",
+            ConnectionState::Error => "Error",
+        };
         log::info!(
-            "Device registration: connection state changed to {:?}",
-            state
+            "Device registration: connection state changed to {}",
+            state_name
         );
 
         // When the connection state changes to Connected, register the device
