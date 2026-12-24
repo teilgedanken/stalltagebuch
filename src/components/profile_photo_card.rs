@@ -115,7 +115,7 @@ pub fn ProfilePhotoCard(quail_id: String, profile_photo: Option<String>) -> Elem
                         let set_quail_photo_gallery = _set_quail_photo_gallery.clone();
                         let has_profile_photo = _has_profile_photo;
                         spawn(async move {
-                            #[cfg(not(target_os = "android"))]
+                            #[cfg(not(any(target_os = "android", target_os = "linux")))]
                             let _ = (
                                 &quail_id_for_gallery,
                                 &create_photo_collection_gallery,
@@ -123,7 +123,7 @@ pub fn ProfilePhotoCard(quail_id: String, profile_photo: Option<String>) -> Elem
                                 &set_quail_photo_gallery,
                                 has_profile_photo,
                             );
-                            #[cfg(target_os = "android")]
+                            #[cfg(any(target_os = "android", target_os = "linux"))]
                             {
                                 let device_id = crate::services::device_id_service::get_device_id()
                                     .unwrap_or_else(|_| "unknown-device".to_string());
@@ -207,7 +207,7 @@ pub fn ProfilePhotoCard(quail_id: String, profile_photo: Option<String>) -> Elem
                                     }
                                 }
                             }
-                            #[cfg(not(target_os = "android"))]
+                            #[cfg(not(any(target_os = "android", target_os = "linux")))]
                             {
                                 upload_error.set(tid!("error-multiselect-android-only"));
                             }

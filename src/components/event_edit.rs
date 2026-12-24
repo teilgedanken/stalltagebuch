@@ -89,16 +89,16 @@ pub fn EventEditScreen(
 ) -> Element {
     // Spacetime subscriptions and data
     let quail_events = spacetime::use_table_quail_events();
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_os = "linux"))]
     let _photo_collections = spacetime::use_table_photo_collections();
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_os = "linux"))]
     let photos_table = spacetime::use_table_photos();
     let connection = spacetime::use_connection();
     let update_event_reducer = spacetime::use_reducer_update_event();
     let delete_event_reducer = spacetime::use_reducer_delete_event();
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_os = "linux"))]
     let create_photo_collection = spacetime::use_reducer_create_photo_collection();
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_os = "linux"))]
     let create_photo = spacetime::use_reducer_create_photo();
     let delete_photo_reducer = spacetime::use_reducer_delete_photo();
     let delete_photo_gallery = delete_photo_reducer.clone();
@@ -126,7 +126,7 @@ pub fn EventEditScreen(
     let mut uploading = use_signal(|| false);
     let mut saving = use_signal(|| false);
 
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_os = "linux"))]
     let event_id_for_gallery = event_id.clone();
     #[cfg(target_os = "android")]
     let event_id_for_camera = event_id.clone();
@@ -172,10 +172,10 @@ pub fn EventEditScreen(
     });
 
     // Auto-update photos when SpacetimeDB table changes
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_os = "linux"))]
     let event_id_for_photos = event_id.clone();
     use_effect(move || {
-        #[cfg(target_os = "android")]
+        #[cfg(any(target_os = "android", target_os = "linux"))]
         if let Ok(e_uuid) = uuid::Uuid::parse_str(&event_id_for_photos) {
             let event_collection_uuid = e_uuid.to_string();
             let photo_list: Vec<Photo> = photos_table()
@@ -385,22 +385,22 @@ pub fn EventEditScreen(
                                         class: "button is-dark is-fullwidth",
                                         disabled: uploading(),
                                         onclick: {
-                                            #[cfg(target_os = "android")]
+                                            #[cfg(any(target_os = "android", target_os = "linux"))]
                                             let create_photo_collection_gallery = create_photo_collection.clone();
-                                            #[cfg(target_os = "android")]
+                                            #[cfg(any(target_os = "android", target_os = "linux"))]
                                             let create_photo_gallery = create_photo.clone();
                                             move |_| {
                                                 uploading.set(true);
                                                 error.set(String::new());
-                                                #[cfg(target_os = "android")]
+                                                #[cfg(any(target_os = "android", target_os = "linux"))]
                                                 let event_id_clone = event_id_for_gallery.clone();
-                                                #[cfg(target_os = "android")]
+                                                #[cfg(any(target_os = "android", target_os = "linux"))]
                                                 let create_photo_collection_gallery_call =
                                                     create_photo_collection_gallery.clone();
-                                                #[cfg(target_os = "android")]
+                                                #[cfg(any(target_os = "android", target_os = "linux"))]
                                                 let create_photo_gallery_call = create_photo_gallery.clone();
                                                 spawn(async move {
-                                                    #[cfg(target_os = "android")]
+                                                    #[cfg(any(target_os = "android", target_os = "linux"))]
                                                     {
                                                         let device_id = crate::services::device_id_service::get_device_id()
                                                             .unwrap_or_else(|_| "unknown-device".to_string());
@@ -468,7 +468,7 @@ pub fn EventEditScreen(
                                                             }
                                                         }
                                                     }
-                                                    #[cfg(not(target_os = "android"))]
+                                                    #[cfg(not(any(target_os = "android", target_os = "linux")))]
                                                     {
                                                         error.set(tid!("error-android-only-gallery"));
                                                     }

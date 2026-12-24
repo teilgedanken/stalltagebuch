@@ -25,6 +25,10 @@ const MAIN_CSS: Asset = asset!("/assets/main.css");
 
 fn main() {
     init_logger();
+    #[cfg(target_os = "linux")]
+    if let Err(error) = services::photo_paths::ensure_photo_storage_dir() {
+        log::error!("Failed to prepare photo storage: {error}");
+    }
     // Panic hook: capture backtraces and log them so Android logcat contains useful info
     std::panic::set_hook(Box::new(|info| {
         let payload = if let Some(message) = info.payload().downcast_ref::<&str>() {

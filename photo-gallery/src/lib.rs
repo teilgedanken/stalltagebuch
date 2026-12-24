@@ -10,9 +10,9 @@
 //! ## Platform Separation
 //!
 //! This crate focuses primarily on cross-platform photo logic (storage, thumbnails,
-//! and UI components). The only platform-specific boundary currently exposed
-//! from this crate is the Android photo picker/camera bridge, which lives in the
-//! [`picker`] module and is consumed by the application crate via FFI/JNI.
+//! and UI components). Platform-specific image selection lives in the [`picker`]
+//! module: Android uses the app's JNI bridge, while Linux uses the desktop file
+//! chooser. Camera capture remains Android-only.
 //!
 //! Database operations and sync are handled by the parent application.
 //!
