@@ -179,7 +179,7 @@ pub fn BackupCard(
         export_progress.set(Some(ExportProgress::Starting));
 
         let include_images = include_photo_files();
-        let tracking_id = ulid::Ulid::new().to_string();
+        let tracking_id = ulid::Ulid::generate().to_string();
         if let Err(err) =
             create_backup_started_for_export(crate::spacetime::CreateBackupStartedArgs {
                 backup_id: tracking_id.clone(),
@@ -359,7 +359,7 @@ pub fn BackupCard(
         export_progress.set(Some(ExportProgress::Starting));
 
         let include_images = include_photo_files();
-        let tracking_id = ulid::Ulid::new().to_string();
+        let tracking_id = ulid::Ulid::generate().to_string();
         if let Err(err) =
             create_backup_started_for_upload(crate::spacetime::CreateBackupStartedArgs {
                 backup_id: tracking_id.clone(),
