@@ -18,14 +18,14 @@ log = "0.4"
 dioxus = { workspace = true, optional = true }
 base64 = { version = "0.23", optional = true }
 reqwest_dav = { workspace = true }
-rand = { version = "0.9", optional = true }
+rand = { version = "0.10", optional = true }
 
 # Platform-specific picker dependencies
 [target.'cfg(target_os = "android")'.dependencies]
 ndk-context = "0.1"
 
 [target.'cfg(target_os = "linux")'.dependencies]
-rfd = "0.17.2"
+rfd = "0.18"
 
 [features]
 default = []
