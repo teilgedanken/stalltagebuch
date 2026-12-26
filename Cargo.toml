@@ -22,7 +22,7 @@ reqwest_dav = { version = "0.4", default-features = false, features = [
 ] }
 
 [workspace.package]
-version = "0.2.4"
+version = "0.2.5"
 authors = ["Franz Dietrich <dietrich@teilgedanken.de>"]
 edition = "2024"
 license = "MIT OR Apache-2.0"
