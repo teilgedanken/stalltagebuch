@@ -4,8 +4,6 @@ use crate::spacetime::{ConnectionState, use_spacetimedb_context};
 use dioxus::prelude::*;
 use dioxus_i18n::tid;
 
-const SPACETIME_RECONNECT_EDIT_THRESHOLD: u32 = 3;
-
 // ─── SpacetimeDB settings card ────────────────────────────────────────────────
 
 /// Card component that displays connection status and allows configuring
@@ -21,28 +19,17 @@ pub fn SpacetimeDbCard(on_spacetime_settings_saved: EventHandler<SpacetimeSettin
     let mut server_url = use_signal_sync(|| saved.server_url.clone());
     let mut database_name = use_signal_sync(|| saved.database_name.clone());
     let mut token = use_signal_sync(|| saved.token.clone());
-    let mut is_logged_in = use_signal_sync(|| saved.is_spacetime_configured());
+    let mut has_saved_configuration = use_signal_sync(|| saved.is_spacetime_configured());
+    let mut show_credentials_form = use_signal_sync(|| !saved.is_spacetime_configured());
     let mut show_details = use_signal_sync(|| false);
     let mut status_msg = use_signal(|| String::new());
 
     let conn_state = ctx.state;
     let connection = ctx.connection;
+    let connection_error = ctx.error;
     let quails = ctx.tables.quails;
     let events = ctx.tables.quail_events;
     let egg_records = ctx.tables.egg_records;
-
-    use_effect(move || {
-        if let ConnectionState::Reconnecting { attempt, .. } = conn_state() {
-            if attempt >= SPACETIME_RECONNECT_EDIT_THRESHOLD && is_logged_in() {
-                is_logged_in.set(false);
-                show_details.set(false);
-                status_msg.set(format!(
-                    "⚠️ {}",
-                    tid!("spacetime-card-connection-retry-failed", attempts: attempt)
-                ));
-            }
-        }
-    });
 
     let connection_label = move || {
         let state = conn_state();
@@ -136,7 +123,8 @@ pub fn SpacetimeDbCard(on_spacetime_settings_saved: EventHandler<SpacetimeSettin
         match spacetime_settings_service::save_spacetime_settings(&settings) {
             Ok(()) => {
                 status_msg.set(format!("✅ {}", tid!("spacetime-card-saved")));
-                is_logged_in.set(true);
+                has_saved_configuration.set(true);
+                show_credentials_form.set(false);
                 show_details.set(false);
                 on_spacetime_settings_saved.call(settings);
             }
@@ -151,15 +139,12 @@ pub fn SpacetimeDbCard(on_spacetime_settings_saved: EventHandler<SpacetimeSettin
     };
 
     let open_login_form = move |_| {
-        is_logged_in.set(false);
+        show_credentials_form.set(true);
         show_details.set(false);
     };
 
     let toggle_details = move |_| {
-        if matches!(conn_state(), ConnectionState::Connected(_, _)) {
-            show_details.set(!show_details());
-            is_logged_in.set(true);
-        }
+        show_details.set(!show_details());
     };
 
     rsx! {
@@ -176,7 +161,7 @@ pub fn SpacetimeDbCard(on_spacetime_settings_saved: EventHandler<SpacetimeSettin
                         }
                     }
                 }
-                if show_details() {
+                if show_details() && has_saved_configuration() {
                     p { class: "control",
                         button {
                             class: "button is-warning is-light is-small",
@@ -185,23 +170,18 @@ pub fn SpacetimeDbCard(on_spacetime_settings_saved: EventHandler<SpacetimeSettin
                         }
                     }
                 }
-                if matches!(conn_state(), ConnectionState::Connected(_, _)) {p { class: "control",
+                p { class: "control",
                     button {
                         class: "{status_button_class()} button is-small is-light",
                         onclick: toggle_details,
-
-                            span {
-                            if show_details(){
-                                "▼"
-                            } else {
-                                "▶"
-                            }}
+                        span {
+                            if show_details() { "▼" } else { "▶" }
                         }
                     }
                 }
             }
 
-            if !is_logged_in() {
+            if show_credentials_form() {
                 div { class: "field",
                     label { class: "label", {tid!("spacetime-card-server-label")} }
                     div { class: "control",
@@ -254,15 +234,20 @@ pub fn SpacetimeDbCard(on_spacetime_settings_saved: EventHandler<SpacetimeSettin
                         }
                     }
                 }
-            } else {
+            }
 
-                if show_details() {
-                    div { class: "{details_panel_class()} mt-3",
-                        p { class: "has-text-weight-semibold mb-2", {tid!("spacetime-card-connection-info")} }
-                        p { class: "mb-1", {tid!("spacetime-card-server-value", value: server_url())} }
-                        p { class: "mb-1", {tid!("spacetime-card-database-value", value: database_name())} }
-                        p { class: "mb-3", {tid!("spacetime-card-status-value", value: connection_label())} }
+            if show_details() && has_saved_configuration() {
+                div { class: "{details_panel_class()} mt-3",
+                    p { class: "has-text-weight-semibold mb-2", {tid!("spacetime-card-connection-info")} }
+                    p { class: "mb-1", {tid!("spacetime-card-server-value", value: server_url())} }
+                    p { class: "mb-1", {tid!("spacetime-card-database-value", value: database_name())} }
+                    p { class: "mb-3", {tid!("spacetime-card-status-value", value: connection_label())} }
 
+                    if let Some(error_message) = connection_error() {
+                        p { class: "mb-3 is-size-7", "{error_message}" }
+                    }
+
+                    if matches!(conn_state(), ConnectionState::Connected(_, _)) {
                         p { class: "has-text-weight-semibold mb-2", {tid!("spacetime-card-live-stats")} }
                         p { class: "mb-1", {tid!("spacetime-card-stats-quails", count: quails().len())} }
                         p { class: "mb-1", {tid!("spacetime-card-stats-events", count: events().len())} }
